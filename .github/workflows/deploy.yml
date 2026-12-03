@@ -34,6 +34,15 @@ jobs:
           REACT_APP_GENERATE_API_URL: https://artcards-api.jp5.workers.dev/api
           REACT_APP_TGC_PROXY_URL: https://artcards-api.jp5.workers.dev/api/gamecrafter
 
+      # realm-sigil: build/version.json + <meta name="realm-version"> in build/index.html (CHECK sigil-coverage reads /version.json).
+      # The sigil repo is cloned outside the work tree so the dirty flag reads this checkout, not the clone.
+      - name: realm-sigil (version.json + meta tag)
+        run: |
+          git clone --depth 1 https://github.com/jphein/realm-sigil "$RUNNER_TEMP/realm-sigil"
+          bash "$RUNNER_TEMP/realm-sigil/static/build.sh" --name artcards --description "Creative Sight Art Cards" \
+            --realm tarot --repo https://github.com/jphein/artcardsv5 --html index.html --dir "$GITHUB_WORKSPACE/build"
+          test -s build/version.json && grep -q 'name="realm-version"' build/index.html
+
       - uses: actions/configure-pages@v4
       - uses: actions/upload-pages-artifact@v3
         with:
