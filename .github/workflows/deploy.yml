@@ -38,10 +38,19 @@ jobs:
       # The sigil repo is cloned outside the work tree so the dirty flag reads this checkout, not the clone.
       - name: realm-sigil (version.json + meta tag)
         run: |
-          git clone --depth 1 https://github.com/jphein/realm-sigil "$RUNNER_TEMP/realm-sigil"
-          bash "$RUNNER_TEMP/realm-sigil/static/build.sh" --name artcards --description "Creative Sight Art Cards" \
+          # pinned to an audited commit of jphein/realm-sigil (xreview 12/03: never the moving default branch)
+          git clone -q https://github.com/jphein/realm-sigil "$RUNNER_TEMP/realm-sigil"
+          git -C "$RUNNER_TEMP/realm-sigil" -c advice.detachedHead=false checkout -q 4693abbf23db8f3607d471844874ea95e0b169ac
+          bash "$RUNNER_TEMP/realm-sigil/static/build.sh" --name artcards --description "Creative Sight Art Cards" \\
             --realm tarot --repo https://github.com/jphein/artcardsv5 --html index.html --dir "$GITHUB_WORKSPACE/build"
-          test -s build/version.json && grep -q 'name="realm-version"' build/index.html
+          python3 - <<'PY'
+          import json, re
+          d = json.load(open("build/version.json"))
+          assert d["name"] == "artcards" and d["realm"] == "tarot" and re.fullmatch(r"[0-9a-f]{7,40}", d["hash"]), d
+          html = open("build/index.html", encoding="utf-8").read()
+          assert html.count('name="realm-version"') == 1, "realm-version meta tag missing or duplicated"
+          print("sigil ok:", d["version"])
+          PY
 
       - uses: actions/configure-pages@v4
       - uses: actions/upload-pages-artifact@v3
