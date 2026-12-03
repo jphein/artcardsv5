@@ -21,6 +21,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false   # the sigil step needs no git credential (xreview 12/03 round 2)
 
       - uses: actions/setup-node@v4
         with:
@@ -41,7 +43,7 @@ jobs:
           # pinned to an audited commit of jphein/realm-sigil (xreview 12/03: never the moving default branch)
           git clone -q https://github.com/jphein/realm-sigil "$RUNNER_TEMP/realm-sigil"
           git -C "$RUNNER_TEMP/realm-sigil" -c advice.detachedHead=false checkout -q 4693abbf23db8f3607d471844874ea95e0b169ac
-          bash "$RUNNER_TEMP/realm-sigil/static/build.sh" --name artcards --description "Creative Sight Art Cards" \\
+          bash "$RUNNER_TEMP/realm-sigil/static/build.sh" --name artcards --description "Creative Sight Art Cards" \
             --realm tarot --repo https://github.com/jphein/artcardsv5 --html index.html --dir "$GITHUB_WORKSPACE/build"
           python3 - <<'PY'
           import json, re
