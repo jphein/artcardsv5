@@ -7,6 +7,9 @@ const SPEED_OPTIONS = [
   { key: "slow", label: "Slow" },
 ];
 
+// The Canva landing page (issue #3): it links into the app, so the app links back.
+export const LANDING_URL = "https://artcards.my.canva.site/";
+
 const SPREAD_OPTIONS = [
   { key: "single", label: "Single" },
   { key: "three", label: "Three" },
@@ -108,6 +111,18 @@ export default function SettingsMenu({ prefs, setPref }) {
               </option>
             ))}
           </select>
+        </div>
+
+        {/* About: the landing page links into the app; this links back */}
+        <div className="settings-menu__row">
+          <a
+            className="settings-menu__link"
+            href={LANDING_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            About Art Cards {"\u2197"}
+          </a>
         </div>
       </div>
     </div>
