@@ -21,6 +21,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false   # the sigil step needs no git credential (xreview 12/03 round 2)
 
       - uses: actions/setup-node@v4
         with:
@@ -33,6 +35,24 @@ jobs:
           REACT_APP_INSTANTDB_ID: ${{ secrets.INSTANTDB_APP_ID }}
           REACT_APP_GENERATE_API_URL: https://artcards-api.jp5.workers.dev/api
           REACT_APP_TGC_PROXY_URL: https://artcards-api.jp5.workers.dev/api/gamecrafter
+
+      # realm-sigil: build/version.json + <meta name="realm-version"> in build/index.html (CHECK sigil-coverage reads /version.json).
+      # The sigil repo is cloned outside the work tree so the dirty flag reads this checkout, not the clone.
+      - name: realm-sigil (version.json + meta tag)
+        run: |
+          # pinned to an audited commit of jphein/realm-sigil (xreview 12/03: never the moving default branch)
+          git clone -q https://github.com/jphein/realm-sigil "$RUNNER_TEMP/realm-sigil"
+          git -C "$RUNNER_TEMP/realm-sigil" -c advice.detachedHead=false checkout -q 4693abbf23db8f3607d471844874ea95e0b169ac
+          bash "$RUNNER_TEMP/realm-sigil/static/build.sh" --name artcards --description "Creative Sight Art Cards" \
+            --realm tarot --repo https://github.com/jphein/artcardsv5 --html index.html --dir "$GITHUB_WORKSPACE/build"
+          python3 - <<'PY'
+          import json, re
+          d = json.load(open("build/version.json"))
+          assert d["name"] == "artcards" and d["realm"] == "tarot" and re.fullmatch(r"[0-9a-f]{7,40}", d["hash"]), d
+          html = open("build/index.html", encoding="utf-8").read()
+          assert html.count('name="realm-version"') == 1, "realm-version meta tag missing or duplicated"
+          print("sigil ok:", d["version"])
+          PY
 
       - uses: actions/configure-pages@v4
       - uses: actions/upload-pages-artifact@v3
