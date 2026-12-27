@@ -196,6 +196,23 @@
   font-family: 'Inter', sans-serif;
 }
 
+/* ─── About link (the Canva landing page) ─── */
+
+.settings-menu__link {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 0.6px;
+  color: #c9a84c;
+  text-decoration: none;
+  font-family: 'Inter', sans-serif;
+}
+
+.settings-menu__link:hover,
+.settings-menu__link:focus-visible {
+  color: #f0d875;
+  text-decoration: underline;
+}
+
 /* ─── Toggle Button Group (Animation Speed) ─── */
 
 .settings-menu__toggle-group {
